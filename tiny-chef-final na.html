@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Chef – Filipino Recipes & Mini Cooking Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg-cream:#FFFDF9;--bg-warm:#FFF5E4;--card-bg:#FFFFFF;--primary-orange:#E65100;--primary-light:#FF8A50;--accent-green:#43A047;--accent-yellow:#FFB300;--text-dark:#2D1E17;--text-muted:#6D594F;--shadow-soft:0 4px 6px rgba(45,30,23,.04),0 12px 28px rgba(45,30,23,.08);--bounce:cubic-bezier(0.34,1.56,0.64,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-cream);color:var(--text-dark);line-height:1.6}
+h1,h2,h3,.logo{font-family:'Fredoka',sans-serif;line-height:1.15}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--accent-yellow);outline-offset:3px}
+nav{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 5%;background:rgba(255,253,249,.82);backdrop-filter:blur(12px);border-bottom:1px solid #f1e4d0}
+.logo{font-size:1.6rem;font-weight:700;color:var(--primary-orange);display:flex;align-items:center;gap:10px}
+.logo img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--bg-warm)}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.links a{padding:8px 16px;border-radius:50px;font-weight:600;font-size:.92rem;color:var(--text-muted);transition:.25s}
+.links a:hover{background:var(--bg-warm);color:var(--primary-orange)}
+.btn{display:inline-block;border:0;cursor:pointer;font:700 1rem 'Plus Jakarta Sans',sans-serif;padding:14px 30px;border-radius:50px;background:var(--primary-orange);color:#fff;box-shadow:var(--shadow-soft);transition:transform .3s var(--bounce)}
+.btn:hover{transform:translateY(-3px) scale(1.04)}
+.btn.alt{background:var(--bg-warm);color:var(--primary-orange)}
+section{padding:80px 5%}
+.wrap{max-width:1120px;margin:auto}
+.head{text-align:center;max-width:640px;margin:0 auto 44px}
+.head h2{font-size:clamp(1.9rem,4vw,2.7rem);margin-bottom:10px}
+.head p{color:var(--text-muted)}
+.alt-bg{background:var(--bg-warm)}
+/* recipes */
+#home{padding-bottom:30px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,5.5vw,4rem);margin-bottom:16px}
+.hero h1 span{color:var(--primary-orange)}
+.hero p{color:var(--text-muted);font-size:1.1rem;max-width:480px;margin-bottom:26px}
+.preview{position:relative;background:var(--card-bg);border-radius:28px;box-shadow:var(--shadow-soft);overflow:hidden;animation:float 4s ease-in-out infinite}
+.preview img{width:100%;height:280px;object-fit:cover;background:linear-gradient(135deg,#FFD9B8,#FFB380);display:block}
+.preview .badge{position:absolute;top:16px;right:16px;background:var(--accent-yellow);padding:6px 14px;border-radius:50px;font-weight:700;font-size:.82rem}
+.preview div.t{padding:16px 22px;font:600 1.2rem 'Fredoka'}
+@keyframes float{50%{transform:translateY(-10px)}}
+.tools{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;margin-bottom:28px}
+#searchInput{flex:1 1 260px;padding:14px 22px;border-radius:50px;border:2px solid #f1e4d0;font:500 1rem 'Plus Jakarta Sans';background:#fff}
+#searchInput:focus{border-color:var(--primary-light);outline:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:2px solid #f1e4d0;background:#fff;border-radius:50px;padding:8px 18px;font:600 .9rem 'Plus Jakarta Sans';cursor:pointer;transition:transform .3s var(--bounce)}
+.pill:hover{transform:scale(1.07)}
+.pill.on{background:var(--primary-orange);border-color:var(--primary-orange);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
+.card{background:var(--card-bg);border-radius:24px;overflow:hidden;box-shadow:var(--shadow-soft);cursor:pointer;transition:transform .35s var(--bounce);border:0;text-align:left;font:inherit;color:inherit}
+.card:hover{transform:translateY(-6px)}
+.card .img{height:170px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,#FFE6CC,#FFC999);position:relative}
+.card .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .b{padding:16px 20px 20px}
+.card h3{font-size:1.25rem;margin-bottom:6px}
+.meta{display:flex;gap:8px;font-size:.82rem;color:var(--text-muted);flex-wrap:wrap}
+.tag{background:var(--bg-warm);color:var(--primary-orange);border-radius:50px;padding:2px 12px;font-weight:700}
+.empty{text-align:center;color:var(--text-muted);grid-column:1/-1;padding:30px}
+/* needs */
+.needs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.need{background:#fff;border-radius:24px;padding:28px;box-shadow:var(--shadow-soft)}
+.need .stat{font:700 2.6rem 'Fredoka';color:var(--primary-orange)}
+.need h3{font-size:1.2rem;margin:4px 0 8px}
+.need p{color:var(--text-muted);font-size:.95rem}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.feat{background:var(--card-bg);border-radius:24px;padding:30px;box-shadow:var(--shadow-soft)}
+.feat .ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:1.7rem;margin-bottom:16px}
+.feat:nth-child(1) .ic{background:#FFE0CC}.feat:nth-child(2) .ic{background:#DFF2E0}.feat:nth-child(3) .ic{background:#FFF0C2}
+.feat h3{font-size:1.25rem;margin-bottom:8px}
+.feat p{color:var(--text-muted);font-size:.95rem}
+/* how */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;counter-reset:s;margin-bottom:56px}
+.step{background:#fff;border-radius:24px;padding:26px;box-shadow:var(--shadow-soft);counter-increment:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--primary-orange);color:#fff;font:700 1.1rem 'Fredoka';margin-bottom:12px}
+.step h3{font-size:1.1rem;margin-bottom:6px}
+.step p{font-size:.92rem;color:var(--text-muted)}
+.game{background:#fff;border-radius:28px;box-shadow:var(--shadow-soft);padding:32px;max-width:760px;margin:auto;text-align:center}
+.game h3{font-size:1.6rem;margin-bottom:4px}
+.bar{height:12px;border-radius:50px;background:var(--bg-warm);overflow:hidden;margin:16px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-green),var(--accent-yellow));transition:width .4s}
+.prompt{font:600 1.25rem 'Fredoka';min-height:34px;margin-bottom:16px}
+.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.opt{border:2px solid #f1e4d0;background:var(--bg-cream);border-radius:20px;padding:12px 18px;font:600 1rem 'Plus Jakarta Sans';cursor:pointer;transition:transform .3s var(--bounce)}
+.opt:hover{transform:scale(1.08)}
+.opt.bad{animation:shake .35s;border-color:#e53935}
+.score{font-weight:800;color:var(--primary-orange);margin-top:14px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* impact */
+.impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;text-align:center}
+.imp{background:#fff;border-radius:24px;padding:30px 22px;box-shadow:var(--shadow-soft)}
+.imp .ic{font-size:2.2rem}
+.imp h3{font-size:1.15rem;margin:8px 0}
+.imp p{font-size:.93rem;color:var(--text-muted)}
+.quote{max-width:720px;margin:44px auto 0;text-align:center;font:500 1.35rem 'Fredoka';color:var(--primary-orange)}
+/* timer */
+.timer{margin-top:18px;background:var(--bg-warm);border-radius:22px;padding:18px;text-align:center}
+.timer .disp{font:700 3rem 'Fredoka';color:var(--primary-orange);line-height:1}
+.timer .disp.done{color:var(--accent-green)}
+.timer .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.timer button{border:0;border-radius:50px;padding:9px 18px;font:700 .9rem 'Plus Jakarta Sans';cursor:pointer;background:#fff;color:var(--primary-orange);transition:transform .3s var(--bounce)}
+.timer button:hover{transform:scale(1.06)}
+.timer button.go{background:var(--primary-orange);color:#fff}
+#tMsg{min-height:22px;margin-top:8px;font-weight:700;color:var(--accent-green)}
+/* progress, station, toast */
+.tbar{height:14px;border-radius:50px;background:#fff;overflow:hidden;margin:14px 0 4px}
+.tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-green),var(--accent-yellow),var(--primary-orange));transition:width .5s linear}
+.tpct{font-size:.8rem;font-weight:700;color:var(--text-muted)}
+.timer button.go{font-size:1.05rem;padding:12px 26px}
+.station h5{font:600 1rem 'Fredoka';margin:12px 0 8px}
+.wheelrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.wheelrow svg{width:190px;height:190px;flex:none}
+.wheelrow ul{list-style:none;font-size:.85rem;flex:1 1 180px}
+.wheelrow li{margin:0 0 5px;padding:4px 10px;border-radius:12px;background:var(--bg-warm)}
+.wheelrow li.on{background:#FFE9A8;font-weight:600}
+.cmps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cmp{background:var(--bg-warm);border-radius:14px;padding:10px;font-size:.84rem}
+.cmp b{display:block;font:600 .92rem 'Fredoka';color:var(--primary-orange);margin-bottom:4px}
+.cmp span{display:block}
+.cmp.none span{color:var(--text-muted)}
+.sep2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.cmp.soy{background:#F3E5DC}.cmp.soy b{color:#6D4C41}
+.cmp.vin{background:#EAF5E3}.cmp.vin b{color:#2E7D32}
+.cmp.water{background:#E3F2FD}.cmp.water b{color:#1565C0}
+.cmp.oil{background:#FFF3C4}
+#toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:200;display:none;align-items:center;gap:14px;background:var(--text-dark);color:#fff;padding:14px 20px;border-radius:50px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-weight:700;max-width:92vw}
+#toast.show{display:flex}
+#toast button{border:0;border-radius:50px;padding:6px 14px;font:700 .85rem 'Plus Jakarta Sans';cursor:pointer;background:var(--accent-yellow)}
+@media(max-width:520px){.cmps{grid-template-columns:1fr}}
+/* ingredient finder */
+.finder{background:#fff;border-radius:24px;box-shadow:var(--shadow-soft);padding:26px;margin-bottom:34px}
+.finder h3{font-size:1.45rem}
+.finder>p{color:var(--text-muted);margin:4px 0 16px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.frow label{font-weight:700;font-size:.85rem;display:block}
+.frow input{display:block;width:100%;margin-top:6px;padding:12px 18px;border-radius:50px;border:2px solid #f1e4d0;font:500 .95rem 'Plus Jakarta Sans',sans-serif;background:var(--bg-cream)}
+.frow input:focus{border-color:var(--primary-light);outline:0}
+.frow2{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+#fRes{margin-top:16px;display:grid;gap:12px}
+.fcard{background:var(--bg-warm);border-radius:20px;padding:16px 20px}
+.fcard.best{border:2px solid var(--accent-green)}
+.fcard .fh{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.fcard h4{font:600 1.25rem 'Fredoka',sans-serif}
+.fcard p{font-size:.9rem;margin-top:6px}
+.fcard .miss{color:var(--text-muted)}
+.fcard .btn{margin-top:10px;padding:9px 20px;font-size:.9rem}
+.best-badge{background:var(--accent-green);color:#fff;border-radius:50px;padding:2px 12px;font-size:.78rem;font-weight:700}
+/* contact */
+.contact{display:grid;grid-template-columns:.9fr 1.1fr;gap:32px;align-items:start}
+.cinfo h2{font-size:clamp(1.9rem,4vw,2.7rem);margin-bottom:10px}
+.cinfo p{color:var(--text-muted);margin-bottom:18px}
+.cinfo li{list-style:none;margin-bottom:10px;font-weight:600}
+.cform{background:#fff;border-radius:28px;box-shadow:var(--shadow-soft);padding:28px;display:grid;gap:14px}
+.cform label{font-weight:700;font-size:.88rem;display:block}
+.cform input,.cform textarea{display:block;width:100%;margin-top:6px;padding:12px 18px;border-radius:18px;border:2px solid #f1e4d0;font:500 .95rem 'Plus Jakarta Sans',sans-serif;background:var(--bg-cream);resize:vertical}
+.cform input:focus,.cform textarea:focus{border-color:var(--primary-light);outline:0}
+.cform .err{color:#C62828;font-size:.82rem;font-weight:600;min-height:1em}
+#cMsgOk{font-weight:700;color:var(--accent-green);min-height:1.4em}
+@media(max-width:820px){.contact{grid-template-columns:1fr}}
+/* add your own recipe */
+#addModal{position:fixed;inset:0;background:rgba(45,30,23,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+#addModal.open{display:flex}
+.afrm{display:grid;gap:12px;margin-top:14px}
+.afrm label{font-weight:700;font-size:.86rem;display:block}
+.afrm input,.afrm select,.afrm textarea{display:block;width:100%;margin-top:6px;padding:11px 16px;border-radius:16px;border:2px solid #f1e4d0;font:500 .95rem 'Plus Jakarta Sans',sans-serif;background:var(--bg-cream);resize:vertical}
+.afrm input:focus,.afrm select:focus,.afrm textarea:focus{border-color:var(--primary-light);outline:0}
+.arow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.afrm small{display:block;font-weight:500;color:var(--text-muted);margin-top:4px}
+.afrm .err{color:#C62828;font-weight:600;font-size:.85rem;min-height:1.1em}
+#delBtn{margin-top:18px;background:#FDECEA;color:#C62828}
+/* modal */
+#recipeModal{position:fixed;inset:0;background:rgba(45,30,23,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+#recipeModal.open{display:flex}
+.modal{background:#fff;border-radius:28px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:32px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h2{font-size:1.9rem;margin-bottom:8px}
+.modal h4{font:600 1.15rem 'Fredoka';margin:18px 0 8px;color:var(--primary-orange)}
+.modal li{margin:0 0 6px 20px}
+.x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg-warm);font-size:1.3rem;cursor:pointer}
+footer{background:var(--text-dark);color:#f3e7da;padding:50px 5% 30px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between}
+footer p{max-width:380px;color:#cdb9a6;font-size:.92rem}
+footer nav2 a{display:block;color:#f3e7da;padding:2px 0}
+#musicToggleBtn{position:fixed;bottom:20px;right:20px;z-index:60;width:54px;height:54px;border-radius:50%;border:0;background:var(--primary-orange);color:#fff;font-size:1.4rem;cursor:pointer;box-shadow:var(--shadow-soft)}
+#musicToggleBtn.off{background:#9c8b80}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.links a{padding:6px 10px;font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#home"><img src="images/logo.jpg" alt="" onerror="this.style.display='none'">Tiny Chef</a>
+  <div class="links">
+    <a href="#home">Recipes</a><a href="#needs">Needs</a><a href="#features">Features</a><a href="#how">How It Works</a><a href="#impact">Impact</a><a href="#contact">Contact Us</a>
+  </div>
+</nav>
+
+<!-- 1. FILIPINO RECIPES -->
+<section id="home">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Cook <span>Filipino</span> classics, one tiny step at a time.</h1>
+        <p>Adobo, sinigang, leche flan and more, with clear ingredients and simple steps. Pick a dish and start cooking.</p>
+        <a class="btn" href="#recipes">Start Cooking</a>
+      </div>
+      <div class="preview">
+        <span class="badge">30 Mins • Easy</span>
+        <img src="images/adobo.png" alt="Chicken adobo" onerror="this.removeAttribute('src')">
+        <div class="t">Chicken Adobo</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="recipes" style="padding-top:30px">
+  <div class="wrap">
+    <div class="head"><h2>Filipino Recipe Library</h2><p>Search by name or filter by category. Tap a card for the full recipe.</p></div>
+    <div class="finder">
+      <h3>What's in your kitchen?</h3>
+      <p>Type what you have (separate with commas) and we'll recommend a recipe.</p>
+      <div class="frow">
+        <label>Meat / seafood<input id="fMeat" placeholder="e.g. chicken"></label>
+        <label>Vegetables<input id="fVeg" placeholder="e.g. squash, okra"></label>
+        <label>Others (sauces, spices, etc.)<input id="fOther" placeholder="e.g. soy sauce"></label>
+      </div>
+      <div class="frow2"><button class="btn" id="fGo" type="button">Find recipes</button><button class="btn alt" id="fClear" type="button">Clear</button></div>
+      <div id="fRes" aria-live="polite"></div>
+    </div>
+    <div style="text-align:center;margin-bottom:26px"><button class="btn" id="addBtn" type="button">+ Add Your Recipe</button></div>
+    <div class="tools">
+      <input id="searchInput" type="search" placeholder="Search recipes, e.g. adobo" aria-label="Search recipes">
+      <div class="pills" id="pills"></div>
+    </div>
+    <div class="grid" id="recipeGrid"></div>
+  </div>
+</section>
+
+<!-- 2. NEEDS -->
+<section id="needs" class="alt-bg">
+  <div class="wrap">
+    <div class="head"><h2>Why Filipino cooking needs a helping hand</h2><p>Great recipes exist, but many people never get to cook them.</p></div>
+    <div class="needs">
+      <div class="need"><div class="stat">Lost</div><h3>Family recipes fade</h3><p>Many dishes are passed on by memory, not by writing. Younger cooks often don't know where to start.</p></div>
+      <div class="need"><div class="stat">Hard</div><h3>Recipes feel confusing</h3><p>Long instructions and unclear steps make beginners give up before they begin.</p></div>
+      <div class="need"><div class="stat">Dull</div><h3>Learning feels like a chore</h3><p>Kids and teens want to learn by doing, not by reading a wall of text.</p></div>
+      <div class="need"><div class="stat">Far</div><h3>Culture feels distant</h3><p>Filipinos abroad and curious newcomers want an easy way to connect through food.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. FEATURES -->
+<section id="features">
+  <div class="wrap">
+    <div class="head"><h2>What Tiny Chef gives you</h2><p>Three tools that answer those needs.</p></div>
+    <div class="feats">
+      <div class="feat"><div class="ic">📖</div><h3>Authentic Recipes</h3><p>A searchable library of Filipino dishes with ingredient lists, prep time and difficulty.</p></div>
+      <div class="feat"><div class="ic">🎮</div><h3>Interactive Game</h3><p>Cook a virtual dish in Tiny Kitchen. Pick the right ingredient at the right time and earn points.</p></div>
+      <div class="feat"><div class="ic">👩‍🍳</div><h3>Step-by-Step Guides</h3><p>Numbered instructions in plain language, so you always know what comes next.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. HOW IT WORKS -->
+<section id="how" class="alt-bg">
+  <div class="wrap">
+    <div class="head"><h2>How it works</h2><p>From browsing to cooking in four moves.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Browse</h3><p>Search the library or filter by meat, seafood, vegetarian or dessert.</p></div>
+      <div class="step"><h3>Read</h3><p>Open a recipe to see every ingredient and numbered step.</p></div>
+      <div class="step"><h3>Practice</h3><p>Play Tiny Kitchen to learn the order of a dish before using a real stove.</p></div>
+      <div class="step"><h3>Cook</h3><p>Make the dish at home and share it with family.</p></div>
+    </div>
+    <div class="game" id="game">
+      <h3>Tiny Kitchen: Chicken Adobo</h3>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="prompt" id="prompt"></div>
+      <div class="opts" id="opts"></div>
+      <div class="score" id="score">Score: 0</div>
+      <button class="btn alt" id="restart" style="margin-top:14px;display:none">Play again</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5. IMPACT -->
+<section id="impact">
+  <div class="wrap">
+    <div class="head"><h2>The impact</h2><p>What happens when more people cook Filipino food.</p></div>
+    <div class="impact">
+      <div class="imp"><div class="ic">🏺</div><h3>Heritage preserved</h3><p>Traditional dishes are written down clearly and kept alive.</p></div>
+      <div class="imp"><div class="ic">🌱</div><h3>Confident beginners</h3><p>Practicing in the game lowers the fear of the first real attempt.</p></div>
+      <div class="imp"><div class="ic">👨‍👩‍👧</div><h3>Shared meals</h3><p>Families cook together and pass skills between generations.</p></div>
+      <div class="imp"><div class="ic">🌏</div><h3>Culture shared widely</h3><p>People anywhere can taste and learn about the Philippines.</p></div>
+    </div>
+    <p class="quote">Every dish cooked is a story passed on.</p>
+  </div>
+</section>
+
+<!-- 6. CONTACT US -->
+<section id="contact" class="alt-bg">
+  <div class="wrap contact">
+    <div class="cinfo">
+      <h2>Contact Us</h2>
+      <p>Have a recipe to share, a question, or an idea for Tiny Chef? Send us a message and we'll get back to you.</p>
+      <ul><li>📧 hello@tinychef.example</li><li>📍 Philippines</li><li>🍳 Recipe requests are always welcome</li></ul>
+    </div>
+    <form class="cform" id="contactForm" novalidate>
+      <label>Your name<input id="cName" autocomplete="name" placeholder="Juan Dela Cruz"><span class="err" id="eName"></span></label>
+      <label>Email<input id="cEmail" type="email" autocomplete="email" placeholder="you@example.com"><span class="err" id="eEmail"></span></label>
+      <label>Message<textarea id="cText" rows="4" placeholder="Tell us what's on your mind"></textarea><span class="err" id="eText"></span></label>
+      <button class="btn" type="submit">Send Message</button>
+      <div id="cMsgOk" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><div class="logo" style="color:#FF8A50">Tiny Chef</div><p>Our mission is to make Filipino cooking easy, playful and easy to pass on. Made with love for every kitchen.</p></div>
+    <div><a href="#home">Recipes</a><a href="#needs">Needs</a><a href="#features">Features</a><a href="#how">How It Works</a><a href="#impact">Impact</a><a href="#contact">Contact Us</a></div>
+  </div>
+  <p style="margin-top:30px;font-size:.8rem">© Tiny Chef. Credits: recipes adapted from traditional Filipino home cooking.</p>
+</footer>
+
+<div id="addModal" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <div class="modal">
+    <button class="x" id="closeAdd" type="button" aria-label="Close">×</button>
+    <h2 id="aTitle">Add Your Recipe</h2>
+    <form class="afrm" id="addForm" novalidate>
+      <label>Recipe name<input id="aName" maxlength="60" placeholder="e.g. Lola's Kare-Kare"></label>
+      <div class="arow">
+        <label>Category<select id="aCat"><option>Meat</option><option>Seafood</option><option>Vegetarian</option><option>Dessert</option></select></label>
+        <label>Cooking time (minutes)<input id="aTime" type="number" min="1" max="600" value="30"></label>
+        <label>Difficulty<select id="aDiff"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+        <label>Emoji (optional)<input id="aEmoji" maxlength="4" placeholder="🍲"></label>
+      </div>
+      <label>Ingredients (one per line)<textarea id="aIng" rows="6" placeholder="1 kg chicken pieces&#10;1/2 cup soy sauce&#10;1/2 cup vinegar&#10;1 cup water"></textarea><small>Include amounts, like "1/2 cup soy sauce", so each ingredient lands in the right compartment.</small></label>
+      <label>Steps (one per line)<textarea id="aSteps" rows="6" placeholder="Marinate the chicken.&#10;Simmer until tender."></textarea></label>
+      <div class="err" id="aErr" role="alert"></div>
+      <button class="btn" type="submit">Save Recipe</button>
+    </form>
+  </div>
+</div>
+<div id="toast" role="alert"><span id="toastTxt"></span><button id="toastX">Dismiss</button></div>
+<button id="musicToggleBtn" class="off" aria-label="Toggle music">🔇</button>
+<audio id="bgMusic" loop src="music/background_music.mp3"></audio>
+
+<div id="recipeModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <button class="x" id="closeModal" aria-label="Close">×</button>
+    <h2 id="mTitle"></h2><div class="meta" id="mMeta"></div>
+    <div class="timer" aria-label="Cooking timer">
+      <div class="disp" id="tDisp" role="timer">00:00</div>
+      <div class="tbar"><i id="tBar"></i></div><div class="tpct" id="tPct">0% of cooking time</div>
+      <div class="row">
+        <button id="tMinus" aria-label="Subtract 5 minutes">−5 min</button>
+        <button class="go" id="tStart">Start Cooking</button>
+        <button id="tReset">Reset</button>
+        <button id="tPlus" aria-label="Add 5 minutes">+5 min</button>
+      </div>
+      <div id="tMsg" aria-live="polite"></div>
+    </div>
+    <h4>Ingredients</h4><div class="station" id="station"></div>
+    <h4>Steps</h4><ol id="mSteps"></ol>
+    <button class="btn" id="delBtn" type="button" style="display:none">Delete this recipe</button>
+  </div>
+</div>
+
+<script>
+const RECIPES=[
+{title:"Adobo",category:"Meat",prepTime:"45 mins",difficulty:"Easy",image:"images/adobo.png",emoji:"🍗",ingredients:["1 kg chicken pieces","1/2 cup soy sauce","1/2 cup vinegar","1 head garlic, crushed","3 bay leaves","1 tsp peppercorns","1 cup water"],steps:["Marinate chicken in soy sauce and garlic for 30 minutes.","Simmer chicken with marinade, vinegar, water, bay leaves and peppercorns.","Cook for 30 minutes until tender, without stirring right after adding vinegar.","Reduce the sauce and serve with hot rice."]},
+{title:"Pork Sinigang",category:"Meat",prepTime:"60 mins",difficulty:"Medium",image:"images/sinigang.png",emoji:"🍲",ingredients:["500 g pork ribs","1 packet sinigang mix","2 tomatoes","1 onion","1 radish","Kangkong","Fish sauce"],steps:["Boil pork until tender and skim the scum.","Add onion, tomatoes and radish.","Stir in sinigang mix and simmer.","Add kangkong and season with fish sauce."]},
+{title:"Sinigang na Hipon",category:"Seafood",prepTime:"30 mins",difficulty:"Easy",image:"images/hipon.png",emoji:"🦐",ingredients:["400 g shrimp","1 packet sinigang mix","Tomatoes","Onion","Green chili","Kangkong"],steps:["Boil onion and tomatoes in water.","Add sinigang mix.","Add shrimp and cook for 3 minutes.","Add greens and chili, then serve."]},
+{title:"Pinakbet",category:"Vegetarian",prepTime:"35 mins",difficulty:"Easy",emoji:"🥬",ingredients:["Squash","Eggplant","String beans","Okra","Bitter melon","Garlic and onion","Shrimp paste (optional)"],steps:["Sauté garlic and onion.","Add squash and a little water.","Add the other vegetables.","Simmer until just tender."]},
+{title:"Ginataang Gulay",category:"Vegetarian",prepTime:"30 mins",difficulty:"Easy",image:"images/gulay.png",emoji:"🥥",ingredients:["2 cups coconut milk","Squash","String beans","Garlic and onion","Ginger","Salt"],steps:["Sauté garlic, onion and ginger.","Pour in coconut milk and add squash.","Add beans and simmer.","Season with salt and serve."]},
+{title:"Bicol Express",category:"Meat",prepTime:"60 mins",difficulty:"Easy",emoji:"🌶️",ingredients:["1kg pork belly, sliced into strips", "2 cups coconut milk","1 cups coconut milk","2 cups coconut cream","1/4 cup bagoong alamang","5 cloves garlic","5 pcs Thai chili pepper, chopped","2 thumbs garlic, minced","1 piece onion, chopped","2 pcs siling haba, sliced","1 cup water","8 grams MSG","salt","pepper"],steps:["Combine pork, ginger, garlic, onion, Thai chili pepper, long green pepper, and bagoong alamang, coconut milk in a pan.","Mix well. Cover the pan and turn the heat to on.","Let Mixture boil for 50 minutes.","Season with MSG, salt, and pepper"]},
+{title:"Tinola",category:"Meat",prepTime:"50 mins",difficulty:"Easy",emoji:"🥘",ingredients:["1 tbs cooking oil","1pc small onion, chopped","2 cloves garlic","1 pc ginger, cut into strips","500g chicken","4cups water","1pc sayote","2 stalks malunggay, leaves picked"],steps:["Heat a pot over medium heat, then add oil. Add onions, garlic, and ginger.","Add chicken pieces to the pot and sear on all sides until the skin is lightly browned.","Pour in the water and bring to a gentle simmer until the chicken becomes tender and fully cooked.","Add the sayote or green papaya and cook until tender.","Add the malunggay leaves and simmer for 1 minute or just until wilted.","Serve hot."]},
+{title:"Pork Caldereta",category:"Meat",prepTime:"70 mins",difficulty:"Medium",image:"images/flan.png",emoji:"🍲",ingredients:["1kg pork shoulder, cubed","1 small red bell pepper, sliced into squares","1 small green pepper, sliced into squares","1 cup sugar","1/4 cup liver spread","250mL tomato sauce","1 small potato, cubed","1 medium carrot, cubed","1 medium yellow onions (chopped)","3 cloves garlic","1 1/2 cups water","3 tablespoons cooking oil","salt","ground pepper"],steps:["Heat cooking oil in a cooking pot.","Saute garlic and onion.","Add the pork. Saute until the color if the meat gets light brown.","Pour tomato sauce into the cooking pot and then add water. Let boil.","Cover and cook between low and medium heat until the pork becomes tender.","Add carrots, potatoes, and bell peppers. Stir.","Put the liver spread into the pot. Cover and cook for 5 to 7 minutes.","Add salt and ground black pepper. Stir."]}]
+const CATS=["All","Meat","Seafood","Vegetarian","Dessert"];let cat="All";
+const $=id=>document.getElementById(id);
+function render(){
+  const q=$("searchInput").value.trim().toLowerCase();
+  const list=RECIPES.filter(r=>(cat==="All"||r.category===cat)&&r.title.toLowerCase().includes(q));
+  $("recipeGrid").innerHTML=list.length?"":'<p class="empty">No recipes found. Try another word or category.</p>';
+  list.forEach(r=>{
+    const c=document.createElement("button");c.className="card";
+    c.innerHTML=`<div class="img">${r.emoji}<img src="${r.image}" alt="" onerror="this.remove()"></div><div class="b"><h3>${r.title}${r.custom?' <span class="tag">My recipe</span>':""}</h3><div class="meta"><span class="tag">${r.category}</span><span>⏱ ${r.prepTime}</span><span>${r.difficulty}</span></div></div>`;
+    c.onclick=()=>openModal(r);$("recipeGrid").appendChild(c);
+  });
+}
+$("pills").innerHTML=CATS.map(c=>`<button class="pill${c==="All"?" on":""}">${c}</button>`).join("");
+$("pills").onclick=e=>{if(!e.target.classList.contains("pill"))return;cat=e.target.textContent;
+  document.querySelectorAll(".pill").forEach(p=>p.classList.toggle("on",p===e.target));render()};
+$("searchInput").oninput=render;
+function openModal(r){
+  $("mTitle").textContent=r.title;
+  $("mMeta").innerHTML=`<span class="tag">${r.category}</span><span>⏱ ${r.prepTime}</span><span>${r.difficulty}</span>`;
+  renderStation(r);
+  $("mSteps").innerHTML=r.steps.map(s=>`<li>${s}</li>`).join("");
+  cur=r;paintTimer();$("delBtn").style.display=r.custom?"inline-block":"none";
+  $("recipeModal").classList.add("open");$("closeModal").focus();
+}
+/* per-recipe timers: each recipe keeps its own countdown, even after the pop-up closes */
+const timers={};let cur=null;
+function getT(r){if(!timers[r.title]){const s=(parseInt(r.prepTime)||30)*60;timers[r.title]={base:s,left:s,end:0,run:false,done:false}}return timers[r.title]}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function paintTimer(){
+  if(!cur)return;const t=getT(cur);
+  $("tDisp").textContent=fmt(t.left);$("tDisp").classList.toggle("done",t.done);
+  const pct=Math.round((t.base-t.left)/t.base*100);$("tBar").style.width=pct+"%";$("tPct").textContent=pct+"% of cooking time";
+  $("tStart").textContent=t.run?"Pause":(t.left>0&&t.left<t.base?"Resume Cooking":"Start Cooking");
+  $("tMsg").textContent=t.done?"Time's up! Check your dish.":(t.run?"Cooking in progress…":"");
+}
+$("tStart").onclick=()=>{const t=getT(cur);
+  if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();
+  if(t.run){t.left=Math.max(0,Math.round((t.end-Date.now())/1000));t.run=false}
+  else{if(t.left<=0)t.left=t.base;t.done=false;t.end=Date.now()+t.left*1000;t.run=true}
+  paintTimer()};
+$("tReset").onclick=()=>{const t=getT(cur);t.run=false;t.done=false;t.left=t.base;paintTimer()};
+function adjust(d){const t=getT(cur);
+  if(t.run)t.left=Math.max(0,Math.round((t.end-Date.now())/1000));
+  t.base=Math.max(60,t.base+d);t.left=Math.max(60,t.left+d);t.done=false;
+  if(t.run)t.end=Date.now()+t.left*1000;paintTimer()}
+$("tMinus").onclick=()=>adjust(-300);$("tPlus").onclick=()=>adjust(300);
+setInterval(()=>{
+  RECIPES.forEach(r=>{const t=timers[r.title];if(!t||!t.run)return;
+    t.left=Math.max(0,Math.round((t.end-Date.now())/1000));
+    if(t.left===0){t.run=false;t.done=true;[0,350,700].forEach(d=>setTimeout(()=>beep(880,.3),d));notify(r)}});
+  paintTimer()},500);
+const closeM=()=>$("recipeModal").classList.remove("open");
+$("closeModal").onclick=closeM;
+$("recipeModal").onclick=e=>{if(e.target.id==="recipeModal")closeM()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+/* user recipes are saved in this browser (localStorage) */
+function saveCustom(){try{localStorage.setItem("tinychef_custom",JSON.stringify(RECIPES.filter(r=>r.custom)))}catch(e){}}
+try{JSON.parse(localStorage.getItem("tinychef_custom")||"[]").forEach(r=>{if(r&&r.title&&Array.isArray(r.ingredients)&&Array.isArray(r.steps))RECIPES.push({...r,custom:true})})}catch(e){}
+render();
+
+/* ingredient compartments */
+function cleanName(str){
+  const t=str.replace(/\(.*?\)/g,"").replace(/^[\d\s\/.,½¼¾-]*(?:(?:g|grams?|kgs?|ml|l|tsp|tbsp|tbs|tablespoons?|teaspoons?|cups?|cans?|packets?|pcs?|pieces?|cloves?|heads?|stalks?|thumbs?|small|medium|large)\b\s*)*/i,"").trim();
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function slotOf(str){
+  const l=str.toLowerCase();
+  if(/\bwater\b/.test(l))return["water"];
+  if(/\boil\b/.test(l))return["oil"];
+  if(/soy sauce|\btoyo\b/.test(l))return["soy"];
+  if(/vinegar|\bsuka\b/.test(l))return["vinegar"];
+  // spice wheel "pepper" = ground pepper / peppercorns only; bell, green, red and chili peppers are different
+  const plain=l.replace(/\b(?:bell|chili|chilli|green|red|hot|sweet|long)\s+pepper/g,"");
+  const sp=[];
+  if(/salt/.test(l))sp.push("s1");
+  if(/pepper/.test(plain))sp.push("s2");
+  if(/\bmsg\b|vetsin|monosodium/.test(l))sp.push("s3");
+  if(sp.length)return sp;
+  if(/vanilla|sinigang mix|shrimp paste|bagoong|alamang|cinnamon|paprika|turmeric/.test(l))return["sx"];
+  if(/fish sauce/.test(l))return["lq"];
+  if(/chicken|pork|beef|shrimp|fish|\beggs?\b/.test(l))return["c1"];
+  if(/milk|cream|tomato sauce|juice|broth|stock/.test(l))return["lq"];
+  if(/sugar|wrapper|garlic|onion|\bbay\b|chili|siling|ginger|calamansi|spread|sauce/.test(l))return["c2"];
+  return["c3"];
+}
+function renderStation(r){
+  const sp=[[],[],[],[],[],[]],tr={c1:[],c2:[],c3:[],lq:[],water:[],oil:[],soy:[],vinegar:[]};
+  r.ingredients.forEach(i=>slotOf(i).forEach(k=>{
+    if(k==="s1")sp[0].push("Salt");else if(k==="s2")sp[1].push("Pepper");else if(k==="s3")sp[2].push("MSG");
+    else if(k==="sx"){const n=sp.slice(3).findIndex(a=>!a.length);sp[n<0?5:3+n].push(cleanName(i))}
+    else tr[k].push(i)}));
+  // C3 holds vegetables; with no vegetables it holds the liquid ingredients instead
+  const useLq=!tr.c3.length&&tr.lq.length;
+  const c3={t:useLq?"C3 Liquid ingredients":"C3 Vegetables &amp; fruit",a:useLq?tr.lq:tr.c3};
+  const c2=useLq?tr.c2:tr.c2.concat(tr.lq);
+  let paths="";
+  for(let i=0;i<6;i++){
+    const a1=(-90+i*60)*Math.PI/180,a2=(-30+i*60)*Math.PI/180,am=(a1+a2)/2,R=92,C=95;
+    paths+=`<path d="M${C} ${C}L${C+R*Math.cos(a1)} ${C+R*Math.sin(a1)}A${R} ${R} 0 0 1 ${C+R*Math.cos(a2)} ${C+R*Math.sin(a2)}Z" fill="${sp[i].length?"#FFB300":"#FFF5E4"}" stroke="#fff" stroke-width="3"/><text x="${C+58*Math.cos(am)}" y="${C+58*Math.sin(am)+6}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#2D1E17">${i+1}</text>`;
+  }
+  const legend=sp.map((a,i)=>a.length?`<li class="on">${i+1}. ${a.join(", ")}</li>`:"").join("");
+  const cmp=(cls,t,a)=>`<div class="cmp ${cls}${a.length?"":" none"}"><b>${t}</b>${a.length?a.map(x=>`<span>${x}</span>`).join(""):"<span>Empty</span>"}</div>`;
+  $("station").innerHTML=`<h5>Spice wheel</h5><div class="wheelrow"><svg viewBox="0 0 190 190" role="img" aria-label="Spice wheel with 6 compartments">${paths}<circle cx="95" cy="95" r="20" fill="#fff"/><text x="95" y="103" text-anchor="middle" font-size="22">🧂</text></svg>${legend?`<ul>${legend}</ul>`:""}</div>
+  <h5>Ingredient compartments</h5><div class="cmps">${cmp("","C1 Meat &amp; seafood",tr.c1)}${cmp("","C2 Aromatics &amp; more",c2)}${cmp("",c3.t,c3.a)}</div>
+  <div class="sep2">${cmp("water","Water",tr.water)}${cmp("oil","Oil",tr.oil)}${cmp("soy","Soy sauce",tr.soy)}${cmp("vin","Vinegar",tr.vinegar)}</div>`;
+}
+/* recipe finder by ingredients on hand */
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stem=t=>t.toLowerCase().trim().replace(/s\b/g,"");
+function findRecipes(){
+  const have=[];
+  ["fMeat","fVeg","fOther"].forEach(id=>$(id).value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>have.push(x)));
+  if(!have.length){$("fRes").innerHTML='<p class="empty">Type at least one ingredient to get a recommendation.</p>';return}
+  const res=RECIPES.map(r=>{
+    const ings=r.ingredients.filter(i=>!/\bwater\b/i.test(i)),low=ings.map(stem),hit=new Set(),used=[];
+    have.forEach(h=>{let ok=false;low.forEach((l,k)=>{if(l.includes(stem(h))){hit.add(k);ok=true}});if(ok)used.push(h)});
+    return{r,used,cover:hit.size/ings.length,missing:ings.filter((_,k)=>!hit.has(k)).map(cleanName)};
+  }).filter(x=>x.used.length).sort((a,b)=>b.used.length-a.used.length||b.cover-a.cover||a.missing.length-b.missing.length).slice(0,3);
+  $("fRes").innerHTML=res.length?res.map((x,n)=>`<div class="fcard${n===0?" best":""}"><div class="fh"><h4>${esc(x.r.title)}</h4>${n===0?'<span class="best-badge">Best match</span>':""}</div>
+    <p>✔ You have: ${x.used.map(esc).join(", ")}</p>
+    <p class="miss">${x.missing.length?"Still needed: "+x.missing.map(esc).join(", "):"You have everything!"}</p>
+    <button class="btn alt" type="button" data-i="${RECIPES.indexOf(x.r)}">View recipe</button></div>`).join(""):'<p class="empty">No recipe matches those ingredients yet. Try different ones.</p>';
+}
+$("fGo").onclick=findRecipes;
+$("fClear").onclick=()=>{["fMeat","fVeg","fOther"].forEach(id=>$(id).value="");$("fRes").innerHTML=""};
+["fMeat","fVeg","fOther"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")findRecipes()}));
+$("fRes").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)openModal(RECIPES[+b.dataset.i])};
+/* notification when timer is done */
+const baseTitle=document.title;
+function notify(r){
+  $("toastTxt").textContent="⏰ "+r.title+" is ready! Check your dish.";$("toast").classList.add("show");
+  document.title="⏰ Timer done – Tiny Chef";
+  if("Notification" in window&&Notification.permission==="granted"){try{new Notification("Tiny Chef: "+r.title,{body:"Time's up! Check your dish."})}catch(e){}}
+}
+$("toastX").onclick=()=>{$("toast").classList.remove("show");document.title=baseTitle};
+/* add your own recipe */
+const cleanTxt=t=>t.replace(/[<>]/g,"").trim();
+const lines=t=>t.split(/\n+/).map(cleanTxt).filter(Boolean);
+const openAdd=()=>{$("aErr").textContent="";$("addModal").classList.add("open");$("aName").focus()};
+const closeAdd=()=>$("addModal").classList.remove("open");
+$("addBtn").onclick=openAdd;$("closeAdd").onclick=closeAdd;
+$("addModal").onclick=e=>{if(e.target.id==="addModal")closeAdd()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAdd()});
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=cleanTxt($("aName").value),mins=parseInt($("aTime").value,10),ing=lines($("aIng").value),steps=lines($("aSteps").value);
+  const err=!name?"Please enter a recipe name.":RECIPES.some(r=>r.title.toLowerCase()===name.toLowerCase())?"A recipe with that name already exists.":!(mins>=1)?"Please enter the cooking time in minutes.":!ing.length?"Add at least one ingredient.":!steps.length?"Add at least one step.":"";
+  $("aErr").textContent=err;if(err)return;
+  const r={title:name,category:$("aCat").value,prepTime:mins+" mins",difficulty:$("aDiff").value,emoji:cleanTxt($("aEmoji").value)||"🍽️",ingredients:ing,steps,custom:true};
+  RECIPES.push(r);saveCustom();
+  $("addForm").reset();closeAdd();
+  cat="All";document.querySelectorAll(".pill").forEach((p,i)=>p.classList.toggle("on",i===0));$("searchInput").value="";render();
+  openModal(r);
+});
+$("delBtn").onclick=()=>{
+  if(!cur||!cur.custom||!confirm('Delete "'+cur.title+'"?'))return;
+  RECIPES.splice(RECIPES.indexOf(cur),1);delete timers[cur.title];saveCustom();cur=null;closeM();render();
+};
+/* contact form: opens the visitor's email app addressed to CONTACT_EMAIL (replace with your real address) */
+const CONTACT_EMAIL="hello@tinychef.example";
+$("contactForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=$("cName").value.trim(),m=$("cEmail").value.trim(),t=$("cText").value.trim();
+  $("eName").textContent=n?"":"Please enter your name.";
+  $("eEmail").textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)?"":"Please enter a valid email.";
+  $("eText").textContent=t?"":"Please write a message.";
+  if(!n||!t||$("eEmail").textContent)return;
+  location.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("Tiny Chef message from "+n)+"&body="+encodeURIComponent(t+"\n\n"+n+" ("+m+")");
+  $("cMsgOk").textContent="Thank you, "+n+"! Your email app should open to send this message.";
+  $("contactForm").reset();
+});
+/* music */
+const music=$("bgMusic"),mb=$("musicToggleBtn");
+mb.onclick=()=>{if(music.paused){music.play().then(()=>{mb.textContent="🔊";mb.classList.remove("off")}).catch(()=>{})}else{music.pause();mb.textContent="🔇";mb.classList.add("off")}};
+
+/* sound effects (Web Audio) */
+let ac;function beep(f,d,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+/* Tiny Kitchen game */
+const GAME=[
+{p:"Marinate the chicken. Which two go in first?",a:"Soy sauce + garlic",o:["Soy sauce + garlic","Sugar + milk","Flour + egg"]},
+{p:"Add the sour ingredient.",a:"Vinegar",o:["Vinegar","Coconut milk","Honey"]},
+{p:"Add the aromatic leaves.",a:"Bay leaves",o:["Bay leaves","Mint","Basil"]},
+{p:"Which tool do you use to simmer?",a:"Covered pot",o:["Covered pot","Blender","Toaster"]},
+{p:"Finish and serve with…",a:"Steamed rice",o:["Steamed rice","Ice cream","Cereal"]}];
+let gi=0,sc=0;
+function gameStep(){
+  if(gi>=GAME.length){$("prompt").textContent="Masarap! Your adobo is ready 🎉";$("opts").innerHTML="";$("prog").style.width="100%";$("restart").style.display="inline-block";return}
+  const s=GAME[gi];$("prompt").textContent=s.p;$("prog").style.width=(gi/GAME.length*100)+"%";
+  $("opts").innerHTML="";[...s.o].sort(()=>Math.random()-.5).forEach(t=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=t;
+    b.onclick=()=>{if(t===s.a){sc+=10;beep(660,.25);gi++;$("score").textContent="Score: "+sc;gameStep()}else{sc=Math.max(0,sc-2);beep(160,.25,"sawtooth");b.classList.add("bad");$("score").textContent="Score: "+sc;setTimeout(()=>b.classList.remove("bad"),400)}};
+    $("opts").appendChild(b)});
+}
+$("restart").onclick=()=>{gi=0;sc=0;$("score").textContent="Score: 0";$("restart").style.display="none";gameStep()};
+gameStep();
+</script>
+</body>
+</html>
